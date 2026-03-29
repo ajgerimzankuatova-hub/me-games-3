@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Қазақстанның Табиғи Мұра Ескерткіштері</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        .map-wrapper {
+            position: relative;
+            background-color: #ffffff;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            border: 1px solid #e2e8f0;
+        }
+
+        .map-container {
+            position: relative;
+            width: 100%;
+            height: auto;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .kz-map-svg {
+            width: 100%;
+            height: auto;
+            fill: #f1f5f9;
+            stroke: #cbd5e1;
+            stroke-width: 2;
+        }
+
+        .marker {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: #ef4444;
+            border: 2px solid white;
+            border-radius: 50%;
+            cursor: pointer;
+            transform: translate(-50%, -50%);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+            z-index: 20;
+        }
+
+        .marker:hover {
+            transform: translate(-50%, -50%) scale(1.8);
+            background: #2563eb;
+            z-index: 50;
+        }
+
+        .marker-label {
+            position: absolute;
+            bottom: 120%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.95);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 11px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+
+        .marker:hover .marker-label {
+            opacity: 1;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+
+        .active-marker {
+            animation: pulse 2s infinite;
+            background: #2563eb !important;
+            transform: translate(-50%, -50%) scale(1.5);
+        }
+
+        .info-card-anim {
+            animation: slideIn 0.4s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .loading-spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #2563eb;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-7xl mx-auto">
+        <header class="mb-10 text-center">
+            <h1 class="text-3xl md:text-5xl font-extrabold text-slate-900 mb-4">
+                Қазақстанның <span class="text-blue-600">Табиғи Мұра</span> Картасы
+            </h1>
+            <p class="text-slate-500 text-lg max-w-2xl mx-auto">Ерекше қорғалатын 9 табиғи мұра ескерткіштерінің орналасуы және сипаттамасы</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- Карта бөлімі -->
+            <div class="lg:col-span-8">
+                <div class="map-wrapper">
+                    <div class="map-container" id="map-container">
+                        <svg class="kz-map-svg" viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M75,250 L100,150 L250,50 L400,30 L600,60 L750,150 L780,250 L750,400 L600,430 L400,440 L200,420 L50,350 Z" />
+                            <path d="M250,50 Q400,150 400,440" fill="none" stroke="#fff" stroke-width="1"/>
+                            <path d="M75,250 Q400,250 780,250" fill="none" stroke="#fff" stroke-width="1"/>
+                        </svg>
+
+                        <!-- Маркерлер -->
+                        <div class="marker" style="top: 55%; left: 42%;" onclick="showInfo('1')" data-id="1"><div class="marker-label">Ақмешіт Әулие</div></div>
+                        <div class="marker" style="top: 80%; left: 85%;" onclick="showInfo('2')" data-id="2"><div class="marker-label">Хан Тәңірі</div></div>
+                        <div class="marker" style="top: 48%; left: 88%;" onclick="showInfo('3')" data-id="3"><div class="marker-label">Мұзтау</div></div>
+                        <div class="marker" style="top: 78%; left: 80%;" onclick="showInfo('4')" data-id="4"><div class="marker-label">Шарын каньоны</div></div>
+                        <div class="marker" style="top: 88%; left: 48%;" onclick="showInfo('5')" data-id="5"><div class="marker-label">Қазығұрт</div></div>
+                        <div class="marker" style="top: 45%; left: 78%;" onclick="showInfo('6')" data-id="6"><div class="marker-label">Қоңыр әулие</div></div>
+                        <div class="marker" style="top: 85%; left: 15%;" onclick="showInfo('7')" data-id="7"><div class="marker-label">Отпан тау</div></div>
+                        <div class="marker" style="top: 60%; left: 60%;" onclick="showInfo('8')" data-id="8"><div class="marker-label">Бектау ата</div></div>
+                        <div class="marker" style="top: 85%; left: 52%;" onclick="showInfo('9')" data-id="9"><div class="marker-label">Жылаған-ата</div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ақпараттық панель -->
+            <div class="lg:col-span-4 h-full">
+                <div id="info-box" class="bg-white rounded-3xl shadow-xl border border-slate-100 p-6 min-h-[550px] flex flex-col">
+                    <div id="empty-state" class="flex-grow flex flex-col items-center justify-center text-center">
+                        <div class="w-20 h-20 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mb-6">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A2 2 0 013 15.382V6.618a2 2 0 011.106-1.789L9 2m0 18l6-3m-6 3V2m6 15l5.447 2.724A2 2 0 0021 17.894V9.106a2 2 0 00-1.106-1.789L15 2m0 15V2m0 0L9 5" />
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-2">Зерттеуді бастаңыз</h3>
+                        <p class="text-slate-500 text-sm">Картадағы маркерлерді таңдаңыз</p>
+                    </div>
+
+                    <div id="content-panel" class="hidden info-card-anim">
+                        <div id="image-container" class="relative w-full aspect-video bg-slate-100 rounded-2xl mb-6 overflow-hidden border border-slate-100 shadow-inner group">
+                            <div id="image-loader" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-50 z-10">
+                                <div class="loading-spinner mb-2"></div>
+                                <span class="text-[10px] text-slate-400 uppercase tracking-widest">Сурет жүктелуде...</span>
+                            </div>
+                            <img id="item-image" class="w-full h-full object-cover opacity-0 transition-opacity duration-500" alt="Нысан суреті" />
+                        </div>
+
+                        <h2 id="item-title" class="text-2xl font-extrabold text-slate-900 mb-2"></h2>
+                        <div id="item-loc" class="inline-flex items-center px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-[11px] font-bold mb-4 uppercase tracking-wide">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 mr-1.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd" /></svg>
+                            <span id="loc-text"></span>
+                        </div>
+                        <div id="item-desc" class="text-slate-600 leading-relaxed text-sm mb-6"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Төменгі тізім -->
+        <div class="mt-16 border-t border-slate-200 pt-10">
+            <h3 class="text-xl font-bold text-slate-800 mb-8 flex items-center">
+                <span class="w-8 h-8 bg-blue-600 text-white rounded-lg flex items-center justify-center mr-3 text-sm">9</span>
+                Киелі нысандар тізімі
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <button onclick="showInfo('1')" class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-4 hover:border-blue-400 transition-all text-left">
+                    <span class="text-2xl">🏔️</span>
+                    <div><h4 class="font-bold text-slate-800 text-sm">Ақмешіт Әулие</h4><p class="text-[11px] text-slate-500">Ұлытау облысы</p></div>
+                </button>
+                <button onclick="showInfo('2')" class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-4 hover:border-blue-400 transition-all text-left">
+                    <span class="text-2xl">❄️</span>
+                    <div><h4 class="font-bold text-slate-800 text-sm">Хан Тәңірі</h4><p class="text-[11px] text-slate-500">Алматы облысы</p></div>
+                </button>
+                <button onclick="showInfo('3')" class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-4 hover:border-blue-400 transition-all text-left">
+                    <span class="text-2xl">🏔️</span>
+                    <div><h4 class="font-bold text-slate-800 text-sm">Мұзтау шыңы</h4><p class="text-[11px] text-slate-500">Шығыс Қазақстан</p></div>
+                </button>
+                <button onclick="showInfo('4')" class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-4 hover:border-blue-400 transition-all text-left">
+                    <span class="text-2xl">🏜️</span>
+                    <div><h4 class="font-bold text-slate-800 text-sm">Шарын каньоны</h4><p class="text-[11px] text-slate-500">Алматы облысы</p></div>
+                </button>
+                <button onclick="showInfo('5')" class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-4 hover:border-blue-400 transition-all text-left">
+                    <span class="text-2xl">⚓</span>
+                    <div><h4 class="font-bold text-slate-800 text-sm">Қазығұрт тауы</h4><p class="text-[11px] text-slate-500">Түркістан облысы</p></div>
+                </button>
+                <button onclick="showInfo('6')" class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-4 hover:border-blue-400 transition-all text-left">
+                    <span class="text-2xl">🕳️</span>
+                    <div><h4 class="font-bold text-slate-800 text-sm">Қоңыр әулие</h4><p class="text-[11px] text-slate-500">Абай облысы</p></div>
+                </button>
+                <button onclick="showInfo('7')" class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-4 hover:border-blue-400 transition-all text-left">
+                    <span class="text-2xl">🔥</span>
+                    <div><h4 class="font-bold text-slate-800 text-sm">Отпан тау</h4><p class="text-[11px] text-slate-500">Маңғыстау облысы</p></div>
+                </button>
+                <button onclick="showInfo('8')" class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-4 hover:border-blue-400 transition-all text-left">
+                    <span class="text-2xl">💎</span>
+                    <div><h4 class="font-bold text-slate-800 text-sm">Бектау ата</h4><p class="text-[11px] text-slate-500">Қарағанды облысы</p></div>
+                </button>
+                <button onclick="showInfo('9')" class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-4 hover:border-blue-400 transition-all text-left">
+                    <span class="text-2xl">💧</span>
+                    <div><h4 class="font-bold text-slate-800 text-sm">Жылаған-ата</h4><p class="text-[11px] text-slate-500">Түркістан облысы</p></div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const apiKey = ""; // API key is provided by the environment
+
+        const monuments = {
+            "1": { title: "Ақмешіт Әулие биігі", loc: "Ұлытау облысы", icon: "🏔️", prompt: "Akmeshit Auliye peak in Ulytau mountains, Kazakhstan, sacred place, ancient stone structures on top of mountain, majestic landscape, wide shot, 4k", desc: "Ұлытау тауларының ең биік нүктесі (1131 м). Бұл жер ежелден қазақ халқы үшін киелі саналады. Аңыз бойынша мұнда атақты әулиелер мекен етіп, ұлттың бірлігі үшін бата берген. Тау басында ежелгі ғибадатхананың орындары сақталған." },
+            "2": { title: "«Хан Тәңірі» шыңы", loc: "Алматы облысы", icon: "❄️", prompt: "Khan Tengri mountain peak, marble pyramid mountain, sunset light turning the peak pink, Tien Shan mountains Kazakhstan, professional photography, high resolution", desc: "Тәңір тауының (Тянь-Шань) ең зәулім әрі әдемі шыңы. Биіктігі 7010 метр. Бұл шың пирамида тәріздес пішінімен және күн батқанда қызғылт түске боялуымен ерекшеленеді. Көшпенділер үшін бұл шың құдайлық күштің символы болған." },
+            "3": { title: "Мұзтау шыңы (Белуха)", loc: "Шығыс Қазақстан", icon: "🏔️", prompt: "Mount Belukha Altai mountains Kazakhstan, snow capped double peak mountain, icy landscape, sacred mountain, blue sky, cinematic lighting", desc: "Алтай тауларының ең биік нүктесі (4506 м). Ол тек табиғи ескерткіш қана емес, сонымен қатар көптеген халықтар үшін рухани орталық. Аңыз бойынша мұнда мифтік Шамбала еліне апаратын есік орналасқан." },
+            "4": { title: "Шарын каньоны", loc: "Алматы облысы", icon: "🏜️", prompt: "Charyn Canyon Kazakhstan Valley of Castles, red sandstone rock formations, desert landscape, dramatic geological structures, sunny day, high detail", desc: "Америкадағы Гранд-каньонның «кіші інісі» саналатын табиғат ғажайыбы. Шамамен 12 миллион жыл бұрын пайда болған. «Қамалдар аңғары» бөлігі өзінің қайталанбас мүсіндерімен және қызыл құмды жартастарымен танымал." },
+            "5": { title: "Қазығұрт тауы", loc: "Түркістан облысы", icon: "⚓", prompt: "Kazygurt mountain Turkestan region Kazakhstan, Noah's Ark legend, unique saddle shape mountain, green valley at foot, ancient historical atmosphere", desc: "Аңыз бойынша, Нұх пайғамбардың кемесі тоқтаған киелі мекен. Таудың ерекше ертоқым тәріздес пішіні бар. Бұл жер Орталық Азия халықтары үшін адамзаттың қайта жаңғыруының символы болып табылады." },
+            "6": { title: "«Қоңыр әулие» үңгірі", loc: "Абай облысы", icon: "🕳️", prompt: "Konyr Auliye cave entrance and underground lake inside cave, Kazakhstan sacred site, limestone cave interior with crystal clear water, mystical atmosphere", desc: "Абай ауданы мен Жамбақы тауында орналасқан киелі үңгірлер. Үңгір ішіндегі мөлдір көл суының емдік қасиеті бар деседі. Тарихы жаугершілік замандардан бастау алады, мұнда сарбаздар емделіп, тыныққан." },
+            "7": { title: "«Отпан тау» кешені", loc: "Маңғыстау облысы", icon: "🔥", prompt: "Otpan Tau monument Mangystau Kazakhstan, memorial complex on high mountain, white mausoleum, ritual fire site, Caspian sea steppe background", desc: "Маңғыстаудың ең биік нүктесінде орналасқан тарихи-мәдени кешен. Мұнда Адай ата кесенесі мен «Бірлік» оты жағылатын орын бар. Ежелде бұл жер жау келе жатқанда халыққа белгі беретін қарауыл төбе болған." },
+            "8": { title: "«Бектау ата» тауы", loc: "Қарағанды облысы", icon: "💎", prompt: "Bektau Ata granite mountains Kazakhstan, volcanic rock formations near Balkhash lake, smooth round rocks, desert steppe landscape, unique geology", desc: "Балқаш маңындағы даланың ортасында көкке шаншылған гранитті тау массиві. Оның жанартаулық тегі бар. «Әулие» үңгірінің ішіндегі тұщы су көзі ежелден зиярат етушілер мен жолаушылар үшін маңызды болған." },
+            "9": { title: "Жылаған-ата үңгірі", loc: "Түркістан облысы", icon: "💧", prompt: "Zhylagan Ata waterfall cave Karatau mountains Kazakhstan, narrow canyon, water dripping from cave ceiling, sacred Islamic site, lush green oasis in rocks", desc: "Қаратау жотасында орналасқан жұмбақ мекен. Үңгірден шығатын сарқыраманың ерекшелігі — ол тек Құран оқығанда немесе шын ниетпен тілегенде ғана ағады деген сенім бар." }
+        };
+
+        async function generateImage(promptText) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict?key=${apiKey}`;
+            const payload = {
+                instances: [{ prompt: promptText }],
+                parameters: { sampleCount: 1 }
+            };
+
+            let retries = 5;
+            let delay = 1000;
+
+            while (retries > 0) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        body: JSON.stringify(payload)
+                    });
+                    const result = await response.json();
+                    if (result.predictions && result.predictions[0].bytesBase64Encoded) {
+                        return `data:image/png;base64,${result.predictions[0].bytesBase64Encoded}`;
+                    }
+                    throw new Error("Generation failed");
+                } catch (e) {
+                    retries--;
+                    if (retries === 0) throw e;
+                    await new Promise(r => setTimeout(r, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        async function showInfo(id) {
+            const data = monuments[id];
+            
+            // UI жаңарту
+            document.getElementById('empty-state').classList.add('hidden');
+            const panel = document.getElementById('content-panel');
+            panel.classList.remove('hidden');
+            
+            document.getElementById('item-title').innerText = data.title;
+            document.getElementById('loc-text').innerText = data.loc;
+            document.getElementById('item-desc').innerText = data.desc;
+
+            // Картадағы маркерді ерекшелеу
+            document.querySelectorAll('.marker').forEach(m => m.classList.remove('active-marker'));
+            const marker = document.querySelector(`.marker[data-id="${id}"]`);
+            if (marker) marker.classList.add('active-marker');
+            
+            // Сурет генерациялау
+            const imgEl = document.getElementById('item-image');
+            const loaderEl = document.getElementById('image-loader');
+            
+            imgEl.classList.add('opacity-0');
+            loaderEl.classList.remove('hidden');
+
+            try {
+                const imageUrl = await generateImage(data.prompt);
+                imgEl.src = imageUrl;
+                imgEl.onload = () => {
+                    loaderEl.classList.add('hidden');
+                    imgEl.classList.remove('opacity-0');
+                };
+            } catch (error) {
+                loaderEl.innerHTML = '<span class="text-red-500 text-[10px] uppercase">Сурет жүктелмеді</span>';
+            }
+
+            // Анимацияны қайта қосу
+            panel.classList.remove('info-card-anim');
+            void panel.offsetWidth;
+            panel.classList.add('info-card-anim');
+
+            if (window.innerWidth < 1024) {
+                document.getElementById('info-box').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+    </script>
+</body>
+</html>
